@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newspapers for AO3</title>
+<style>
+/* Builder page: editor on the left, AO3 preview and code on the right; one column on phones. */
+:root {
+  --bg: #ebebe8; --panel: #ffffff; --panel-2: #f6f6f4; --ink: #1c1a17; --muted: #675f54; --line: #d4d4cf;
+  --accent: #7c1f1f; --accent-ink: #ffffff; --ok: #1d7a3b; --bad: #b3261e;
+  --f-body: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --f-mono: ui-monospace, Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f0e0c; --panel: #191714; --panel-2: #221f1b; --ink: #eee9e0; --muted: #a69d90; --line: #37322b;
+    --accent: #e58a80; --accent-ink: #240605; --ok: #6fd38e; --bad: #ff8f85; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--f-body); }
+.page { max-width: 1440px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 16px; }
+.page > * { min-width: 0; }
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.top h1 { margin: 0; font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; }
+.top h1 span { color: var(--accent); }
+.top-sub { margin: 6px 0 0; color: var(--muted); max-width: 66ch; }
+.top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.panel h2 { margin: 0 0 10px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+.step-no { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 700; flex: none; }
+.panel ol { margin: 0 0 12px; padding-left: 20px; }
+.panel ol li { margin-bottom: 2px; }
+.hint { color: var(--muted); font-size: 13.5px; margin: 0; }
+.hint.ok { color: var(--ok); }
+.hint.bad { color: var(--bad); }
+.hint code { font: 12.5px var(--f-mono); background: var(--panel-2); padding: 1px 4px; border-radius: 4px; }
+.btn, .btn-ghost, .btn-small { font: 600 14px/1 var(--f-body); border-radius: 8px; cursor: pointer; padding: 10px 14px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn-ghost:hover, .btn-small:hover { border-color: var(--muted); }
+.btn-ghost.danger { color: var(--bad); }
+.btn-small { padding: 7px 10px; font-size: 13px; background: var(--panel-2); color: var(--ink); border-color: var(--line); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.status { font-size: 13.5px; color: var(--ok); }
+.field { display: grid; gap: 3px; min-width: 0; align-content: start; }
+.field > label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.ed input[type=text], .ed input[type=url], .ed select, .ed textarea, textarea.code, textarea.paste {
+  width: 100%; font: 14px/1.4 var(--f-body); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px;
+}
+.ed input:focus, .ed select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+textarea { resize: vertical; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 10px; }
+.wide { grid-column: 1 / -1; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; cursor: pointer; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+.panel > details > summary { cursor: pointer; font-weight: 600; font-size: 14px; margin-top: 10px; }
+textarea.code { font: 12.5px/1.45 var(--f-mono); min-height: 150px; margin-top: 10px; white-space: pre; overflow: auto; }
+textarea.paste { font: 12.5px/1.45 var(--f-mono); min-height: 110px; }
+.work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
+.col-right { display: grid; gap: 16px; min-width: 0; }
+.items { display: grid; gap: 10px; margin: 12px 0; }
+.it { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 9px; padding: 10px; background: var(--panel); display: grid; gap: 8px; min-width: 0; }
+.it-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 600; font-size: 14px; }
+.it-tools { margin-left: auto; display: flex; gap: 4px; }
+.icon-btn { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 7px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 600 15px/1 var(--f-body); padding: 0; }
+.icon-btn:hover { border-color: var(--muted); }
+.icon-btn:disabled { opacity: 0.35; cursor: default; }
+.sub { border: 1px solid var(--line); border-radius: 8px; padding: 9px; background: var(--panel-2); display: grid; gap: 8px; }
+.sub input, .sub select, .sub textarea { background: var(--panel) !important; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--panel-2); }
+.seg button { font: 600 13px/1 var(--f-body); border: 0; border-radius: 6px; padding: 7px 10px; cursor: pointer; background: transparent; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+/* the preview copies AO3's own page: its font, text size, and paragraph rules */
+.pv-scroll { overflow: auto; border-radius: 8px; border: 1px solid var(--line); margin-top: 10px; }
+.pv-page { background: #ffffff; color: #2a2a2a; font: 16px/1.125 "Lucida Grande", "Lucida Sans Unicode", Verdana, Helvetica, sans-serif; padding: 8px 14px; margin: 0 auto; min-height: 120px; }
+.pv-page.reversi { background: #333333; color: #eeeeee; }
+.pv-page.phone { width: 375px; padding: 8px 10px; }
+#workskin { font-size: 1.08em; line-height: 1.5; padding: 0 0.25em; word-wrap: break-word; position: relative; overflow-x: auto; overflow-y: hidden; }
+#workskin * { box-sizing: content-box; }
+.userstuff p, .userstuff details { margin: 1.286em auto; padding: 0; }
+.userstuff img { max-width: 100%; height: auto; }
+.userstuff hr { width: 33%; margin: 0.875em auto 1.2525em; border: 1px solid; }
+@media (max-width: 980px) { .work { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 981px) { .col-right { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; } }
+@media (max-width: 480px) { .panel { padding: 14px 10px; } .pv-page, .pv-page.phone { width: auto; padding: 8px 4px; } }
+</style>
+</head>
+<body>
+
+<!-- The Work Skin, kept in step with the .css file by ../build.py -->
+<script type="text/plain" id="skin-css">
+/* =====================================================================
+   NEWSPAPERS: AO3 Work Skin (front pages and clippings)
+
+   HOW TO INSTALL
+   AO3 Dashboard > Skins > My Work Skins > Create Work Skin, paste this
+   whole file, save. Then on your work's Edit page pick it under
+   "Select Work Skin".
+
+   ALREADY HAVE A WORK SKIN ON THAT WORK?
+   A work can only use one. Open the skin you have, paste this file
+   under what's already there and save. Every class here starts with
+   "np-", so it won't touch your other boxes.
+
+   WHAT'S IN HERE
+   1. The sheet        paper, strip, name, date line
+   2. Stories          rows, headlines, decks, bylines, columns
+   3. Photos           real ones, and a printed stand-in
+   4. Quotes and boxes pull quotes, notices, ads
+   5. Clippings        one story cut out, taped in, written on
+   6. The four papers  Broadsheet, Tabloid, Old newsprint, Hometown
+
+   HOW IT FITS PHONES
+   AO3 throws away @media rules, so nothing here asks how wide the
+   screen is. Stories have a smallest width and drop under each other
+   when they run out of room, and the columns do the same.
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. THE SHEET
+   ===================================================================== */
+.np-page {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 54em;
+  margin: 1.8em auto;
+  padding: 1em 1.1em 1.3em;
+  overflow: hidden;
+  background-color: #f8f6ef;
+  color: #17140f;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 1em;
+  line-height: 1.45;
+  text-align: left;
+}
+.np-page p { margin: 0; padding: 0; text-indent: 0; }
+.np-page img { max-width: 100%; height: auto; border: 0; }
+.np-page .np-sep { display: none; }          /* dots that only show when the skin is off */
+
+.np-page .np-strip { margin-bottom: 0.6em; text-align: center; font-size: 0.86em; line-height: 1.35; }
+
+.np-page .np-name { text-align: center; font-size: 3em; line-height: 1.05; margin: 0.05em 0 0.1em; font-weight: normal; }
+.np-page .np-name strong { font-weight: inherit; }
+.np-page .np-m1 { font-size: 1.7em; }        /* longer names get smaller, so they fit a phone */
+.np-page .np-m2 { font-size: 2.1em; }
+.np-page .np-m3 { font-size: 2.6em; }
+.np-page .np-m4 { font-size: 3.1em; }
+.np-page .np-m5 { font-size: 3.8em; }
+.np-page .np-n-black { font-family: "Old English Text MT", "Engravers Old English BT", UnifrakturCook, "Goudy Text MT", Luminari, "Palatino Linotype", Palatino, Georgia, serif; }
+.np-page .np-n-uni   { font-family: "Cambria Math", "STIX Two Math", "Noto Sans Math", Georgia, serif; line-height: 1.15; }
+.np-page .np-n-serif { font-family: "Bodoni 72", "Bodoni MT", Didot, "Playfair Display", "Times New Roman", Times, serif; font-weight: bold; letter-spacing: -0.01em; }
+.np-page .np-n-slab  { font-family: Rockwell, "Rockwell Nova", "Roboto Slab", "American Typewriter", Georgia, serif; font-weight: bold; }
+.np-page .np-n-block { font-family: Impact, Haettenschweiler, "Arial Narrow Bold", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif; text-transform: uppercase; }
+
+.np-page .np-motto { text-align: center; font-size: 0.84em; font-style: italic; margin-bottom: 0.35em; }
+.np-page .np-folio {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 1.5em;
+  margin: 0.4em 0 0;
+  padding: 0.28em 0.1em;
+  border-top: 1px solid #17140f;
+  border-bottom: 4px double #17140f;
+  font-size: 0.76em;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+}
+
+
+/* =====================================================================
+   2. STORIES
+   The thin lines between stories are each story's own left and top
+   edge, pulled 1px outside the row so the outer ones get cut off.
+   ===================================================================== */
+.np-page .np-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 1em -0.9em 0;
+  padding-top: 1em;
+  overflow: hidden;
+}
+.np-page .np-line { position: relative; }
+.np-page .np-line::before { content: ""; position: absolute; top: 0; left: 0.9em; right: 0.9em; border-top: 1px solid #8d8678; }
+.np-page .np-first { padding-top: 0; }
+.np-page .np-story {
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0 0 0.2em -1px;
+  padding: 0 0.9em 0.6em;
+  border-left: 1px solid #b3ac9c;
+}
+.np-page .np-w-two   { flex: 2 1 21em; }
+.np-page .np-w-half  { flex: 1 1 17em; }
+.np-page .np-w-third { flex: 1 1 12.5em; }
+.np-page .np-below { margin-top: 0.9em; }
+.np-page .np-rule { padding-top: 0.9em; border-top: 1px solid #b3ac9c; }
+
+.np-page .np-kick { font-size: 0.8em; line-height: 1.3; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.3em; }
+.np-page .np-head { font-weight: bold; line-height: 1.08; margin: 0 0 0.22em; font-family: "Times New Roman", Times, Georgia, serif; hyphens: none; }
+.np-page .np-head strong { font-weight: inherit; }
+.np-page .np-h1 { font-size: 1.15em; }
+.np-page .np-h2 { font-size: 1.35em; }
+.np-page .np-h3 { font-size: 1.6em; }
+.np-page .np-h4 { font-size: 1.9em; }
+.np-page .np-h5 { font-size: 2.25em; }
+.np-page .np-h6 { font-size: 2.7em; }
+.np-page .np-h7 { font-size: 3.2em; }
+.np-page .np-h8 { font-size: 3.8em; }
+.np-page .np-h9 { font-size: 4.6em; }
+.np-page .np-h10 { font-size: 5.6em; }
+.np-page .np-deck { font-size: 1.08em; line-height: 1.3; font-style: italic; margin: 0 0 0.45em; }
+.np-page .np-by { font-size: 0.8em; line-height: 1.35; margin: 0.35em 0 0.7em; letter-spacing: 0.02em; }
+.np-page .np-by strong { font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.np-page .np-body { font-size: 0.94em; line-height: 1.45; }
+.np-page .np-body p { text-align: justify; text-indent: 1.2em; hyphens: auto; }
+.np-page .np-body p.np-p1 { text-indent: 0; }
+.np-page .np-body p.np-sub { text-align: left; text-indent: 0; font-weight: bold; margin: 0.7em 0 0.2em; line-height: 1.25; page-break-after: avoid; }
+.np-page .np-cols { column-width: 14.5em; column-gap: 1.7em; column-rule: 1px solid #b3ac9c; orphans: 2; widows: 2; }
+.np-page .np-place { text-transform: uppercase; font-size: 0.9em; font-weight: bold; letter-spacing: 0.03em; }
+.np-page .np-drop { float: left; font-size: 3.25em; line-height: 0.82; padding: 0.06em 0.08em 0 0; font-family: "Times New Roman", Times, Georgia, serif; font-weight: bold; }
+.np-page .np-cont { margin-top: 0.5em; font-size: 0.8em; text-align: right; font-style: italic; }
+
+
+/* =====================================================================
+   3. PHOTOS
+   Pictures print in black and white (the Tabloid keeps its colour).
+   np-nopic is a grey dotted print with the description on it, for
+   when there's no picture to link.
+   ===================================================================== */
+.np-page .np-photo { margin: 0 0 0.9em; }
+.np-page .np-pic { line-height: 1; text-align: center; }
+.np-page .np-pic img { width: 100%; filter: grayscale(100%) contrast(112%); }
+.np-page .np-nopic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 13em;
+  padding: 1.5em;
+  background-color: #8f8a80;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(20, 18, 14, 0.55) 0, rgba(20, 18, 14, 0.55) 1px, transparent 2px),
+    linear-gradient(160deg, #c3beb3 0%, #8c877c 45%, #55514a 100%);
+  background-size: 5px 5px, 100% 100%;
+  line-height: 1.4;
+}
+.np-page .np-nopic span { padding: 0.3em 0.7em; background-color: rgba(248, 246, 239, 0.92); color: #17140f; font-size: 0.86em; font-style: italic; text-align: center; }
+.np-page .np-cap { margin-top: 0.35em; font-size: 0.78em; line-height: 1.35; font-family: Arial, Helvetica, sans-serif; }
+.np-page .np-cred { font-size: 0.86em; letter-spacing: 0.03em; opacity: 0.75; }
+
+
+/* =====================================================================
+   4. QUOTES AND BOXES
+   ===================================================================== */
+.np-page .np-quote { margin: 0.2em 0; padding: 0.7em 0; border-top: 3px solid #17140f; border-bottom: 1px solid #17140f; }
+.np-page .np-q { font-size: 1.45em; line-height: 1.22; font-family: "Times New Roman", Times, Georgia, serif; }
+.np-page .np-qby { margin-top: 0.5em; font-size: 0.82em; font-weight: bold; }
+
+.np-page .np-box { box-sizing: border-box; padding: 0.7em 0.9em 0.8em; border: 1px solid #17140f; font-size: 0.9em; }
+.np-page .np-boxh { font-weight: bold; font-size: 1.1em; line-height: 1.2; text-align: center; padding-bottom: 0.35em; margin-bottom: 0.5em; border-bottom: 1px solid #17140f; }
+.np-page .np-box .np-bl { margin-top: 0.4em; line-height: 1.4; }
+.np-page .np-ad { border: 5px double #17140f; text-align: center; padding: 1em; }
+.np-page .np-ad .np-boxh { border-bottom: 0; font-size: 1.6em; margin-bottom: 0.1em; text-transform: uppercase; }
+.np-page .np-ad .np-bl { text-align: center; }
+.np-page .np-rev { background-color: #17140f; color: #f8f6ef; border-color: #17140f; }
+.np-page .np-rev .np-boxh { border-bottom-color: #f8f6ef; }
+
+
+/* =====================================================================
+   5. CLIPPINGS
+   One story cut out of the paper. np-tape tilts it and tapes it down;
+   np-scrawl is what somebody wrote on it.
+   ===================================================================== */
+.np-clip { max-width: 33em; padding: 0.9em 1.1em 1.1em; }
+.np-clip .np-row { margin-top: 0.7em; }
+.np-clip .np-folio { justify-content: flex-start; column-gap: 0.9em; border-top: 0; border-bottom: 1px solid #17140f; margin: 0; }
+.np-clip .np-folio strong { text-transform: uppercase; letter-spacing: 0.05em; }
+.np-tape { overflow: visible; margin-top: 2.6em; margin-bottom: 2.4em; transform: rotate(-0.8deg); }
+.np-tape::before { content: ""; position: absolute; top: -13px; left: 50%; width: 96px; height: 26px; margin-left: -48px; background-color: rgba(233, 222, 170, 0.72); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transform: rotate(2.4deg); }
+.np-page .np-scrawl {
+  margin: 0.9em 0 0;
+  font-family: "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive;
+  font-size: 1.25em;
+  line-height: 1.35;
+  text-align: center;
+  color: #1f3f97;
+  transform: rotate(-1.6deg);
+}
+.np-page .np-ink-red { color: #b3201a; }
+.np-page .np-ink-pencil { color: #56524b; }
+
+
+/* =====================================================================
+   6. THE FOUR PAPERS
+   ===================================================================== */
+
+/* ---------- Broadsheet: the serious one (the rules above, as they are) ---------- */
+.np-broad .np-h8, .np-broad .np-h9 { letter-spacing: -0.015em; }
+.np-broad .np-strip { border-bottom: 1px solid #b3ac9c; padding-bottom: 0.45em; }
+
+/* ---------- Tabloid: red block, shouting ---------- */
+.np-tab { background-color: #ffffff; color: #111111; padding-top: 0; }
+.np-tab .np-strip { margin: 0 -1.35em; padding: 0.5em 1.35em; background-color: #111111; color: #ffe100; font-family: Arial, Helvetica, sans-serif; font-weight: bold; }
+.np-tab .np-mast { margin: 0 -1.1em; padding: 0.45em 1.1em 0.5em; background-color: #d0121b; color: #ffffff; }
+.np-tab .np-name { text-align: center; letter-spacing: 0.01em; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35); margin: 0; }
+.np-tab .np-motto { color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-weight: bold; margin: 0.2em 0 0; }
+.np-tab .np-folio { border: 0; border-bottom: 3px solid #111111; font-family: Arial, Helvetica, sans-serif; font-weight: bold; text-transform: uppercase; }
+.np-tab .np-kick { display: table; background-color: #ffe100; color: #111111; padding: 0.2em 0.6em; font-family: Arial, Helvetica, sans-serif; margin-bottom: 0.5em; }
+.np-tab .np-head { font-family: Impact, Haettenschweiler, "Arial Narrow Bold", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif; font-weight: normal; text-transform: uppercase; line-height: 1.04; letter-spacing: 0.005em; }
+.np-tab .np-deck { font-family: Arial, Helvetica, sans-serif; font-style: normal; font-weight: bold; }
+.np-tab .np-by { font-family: Arial, Helvetica, sans-serif; }
+.np-tab .np-by strong { color: #d0121b; }
+.np-tab .np-pic img { filter: none; }
+.np-tab .np-drop { font-family: Impact, "Arial Narrow", sans-serif; color: #d0121b; font-weight: normal; }
+.np-tab .np-quote { border-top: 5px solid #d0121b; }
+.np-tab .np-q { font-family: Arial, Helvetica, sans-serif; font-weight: bold; }
+.np-tab .np-rev { background-color: #d0121b; border-color: #d0121b; color: #ffffff; }
+.np-tab .np-box { font-family: Arial, Helvetica, sans-serif; }
+
+/* ---------- Old newsprint: browned, centred, every deck its own line ---------- */
+.np-old {
+  background-color: #e8dcbd;
+  background-image:
+    radial-gradient(ellipse at 88% 8%, rgba(140, 98, 40, 0.28) 0, transparent 32%),
+    radial-gradient(ellipse at 6% 94%, rgba(140, 98, 40, 0.32) 0, transparent 38%),
+    linear-gradient(90deg, rgba(120, 84, 34, 0.2) 0%, transparent 5%, transparent 49.6%, rgba(110, 78, 34, 0.2) 50%, transparent 50.5%, transparent 95%, rgba(120, 84, 34, 0.2) 100%);
+  color: #2b2115;
+}
+.np-old .np-name { letter-spacing: 0.02em; }
+.np-old .np-folio { border-top: 3px double #2b2115; border-bottom: 3px double #2b2115; text-transform: uppercase; }
+.np-old .np-strip { font-weight: bold; letter-spacing: 0.16em; text-transform: uppercase; }
+.np-old .np-story { border-left-color: #6b5836; }
+.np-old .np-rule { border-top-color: #6b5836; }
+.np-old .np-line::before { border-top: 3px double #6b5836; }
+.np-old .np-cols { column-rule-color: #6b5836; }
+.np-old .np-kick { text-align: center; letter-spacing: 0.2em; }
+.np-old .np-head { text-align: center; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.1; }
+.np-old .np-deck { text-align: center; font-style: normal; font-size: 0.96em; font-weight: bold; }
+.np-old .np-deck::before { content: ""; display: block; width: 4.5em; margin: 0.45em auto 0.5em; border-top: 1px solid #2b2115; }
+.np-old .np-by { text-align: center; }
+.np-old .np-pic img { filter: sepia(60%) grayscale(45%) contrast(105%); }
+.np-old .np-nopic { background-color: #93815c; background-image: radial-gradient(circle at 50% 50%, rgba(43, 33, 21, 0.5) 0, rgba(43, 33, 21, 0.5) 1px, transparent 2px), linear-gradient(160deg, #c8b68d 0%, #93815c 45%, #5b4c30 100%); }
+.np-old .np-nopic span { background-color: rgba(232, 220, 189, 0.93); color: #2b2115; }
+.np-old .np-cap { font-family: Georgia, "Times New Roman", Times, serif; font-style: italic; text-align: center; }
+.np-old .np-box, .np-old .np-quote, .np-old .np-boxh { border-color: #2b2115; }
+.np-old .np-quote { text-align: center; }
+.np-old .np-rev { background-color: #2b2115; color: #e8dcbd; }
+
+/* ---------- Hometown: the weekly everybody's in ---------- */
+.np-home { background-color: #fbfaf6; color: #1d2321; }
+.np-home .np-mast { margin: 0 0 0.2em; padding: 0.35em 0 0.3em; border-bottom: 5px solid #1f5a52; }
+.np-home .np-name { color: #1f5a52; }
+.np-home .np-strip { color: #1f5a52; font-weight: bold; margin-bottom: 0.1em; }
+.np-home .np-folio { border-top: 0; border-bottom: 1px solid #1f5a52; margin-top: 0; font-family: Arial, Helvetica, sans-serif; }
+.np-home .np-kick { color: #1f5a52; }
+.np-home .np-head { font-family: Rockwell, "Rockwell Nova", "Roboto Slab", Georgia, "Times New Roman", serif; line-height: 1.14; }
+.np-home .np-drop { color: #1f5a52; }
+.np-home .np-box { background-color: #e9f0ea; border-color: #1f5a52; }
+.np-home .np-boxh { color: #1f5a52; border-bottom-color: #1f5a52; }
+.np-home .np-rev { background-color: #1f5a52; color: #ffffff; }
+.np-home .np-rev .np-boxh { color: #ffffff; border-bottom-color: #ffffff; }
+.np-home .np-quote { border-top-color: #1f5a52; border-bottom-color: #1f5a52; }
+</script>
+
+<div class="page">
+  <header class="top">
+    <div>
+      <h1><span>Newspapers</span> for AO3</h1>
+      <p class="top-sub">Make a front page or a cut-out clipping for your chapter. The headlines size themselves, and the columns stack up on phones.</p>
+    </div>
+    <div class="top-actions"><button type="button" class="btn-ghost" id="example-btn">Load this paper's example</button><button type="button" class="btn-ghost danger" id="clear-btn">Clear</button></div>
+  </header>
+  <section class="panel">
+    <h2><span class="step-no">1</span> Install the Work Skin (once per work)</h2>
+    <ol>
+      <li>On AO3, go to <b>Dashboard → Skins → My Work Skins → Create Work Skin</b>.</li>
+      <li>Give it any title, paste the Work Skin into the <b>CSS</b> box, and submit.</li>
+      <li>On your fic's <b>Edit</b> page, pick it under <b>Select Work Skin</b> and post.</li>
+    </ol>
+    <p class="hint" style="margin-bottom:10px">A work can only use <b>one</b> skin. If yours already has one, open that skin and paste this under what's there.</p>
+    <div class="bar"><button type="button" class="btn" id="copy-skin">Copy the Work Skin</button><span class="status" id="skin-status" aria-live="polite"></span></div>
+    <details><summary>Show the Work Skin code</summary><textarea class="code" id="skin-out" readonly spellcheck="false" aria-label="Work Skin CSS"></textarea></details>
+  </section>
+  <div class="work">
+    <section class="panel ed">
+      <h2><span class="step-no">2</span> Write the paper</h2>
+      <div class="bar"><div class="seg" id="styles" role="group" aria-label="Paper" style="flex-wrap:wrap"></div><div class="seg" id="shapes" role="group" aria-label="Shape" style="flex-wrap:wrap"></div></div>
+      <div class="sub" id="paper" style="margin-top:12px"></div>
+      <div class="items" id="items"></div>
+      <div class="bar"><button type="button" class="btn-small" data-add="story">+ Story</button><button type="button" class="btn-small" data-add="quote">+ Pull quote</button><button type="button" class="btn-small" data-add="box">+ Box or advert</button></div>
+      <p class="hint" style="margin-top:10px">Write <code>*italics*</code> and <code>**bold**</code> with stars. Stories fill a row from left to right: two halves sit side by side, and so do a two-thirds and a third. If one side runs short, set the next piece to <b>Under the one above</b>.</p>
+      <details>
+        <summary>Load one you already have</summary>
+        <p class="hint" style="margin:8px 0">Paste code copied from this page, or a clipping from your chapter: the paper's name in bold and the date, then the headline, then the story.</p>
+        <textarea class="paste" id="paste-in" spellcheck="false" aria-label="Newspaper to load"></textarea>
+        <div class="bar" style="margin-top:8px"><button type="button" class="btn" id="paste-btn">Load it</button><span class="hint" id="paste-status" aria-live="polite"></span><span id="paste-pick"></span></div>
+      </details>
+    </section>
+    <div class="col-right">
+      <section class="panel">
+        <h2>Preview</h2>
+        <div class="bar">
+          <div class="seg" role="group" aria-label="Page colour"><button type="button" data-pv="reversi:off" aria-pressed="true">White page</button><button type="button" data-pv="reversi:on" aria-pressed="false">Reversi (dark)</button></div>
+          <div class="seg" role="group" aria-label="Width"><button type="button" data-pv="phone:off" aria-pressed="true">Computer</button><button type="button" data-pv="phone:on" aria-pressed="false">Phone</button></div>
+          <div class="seg" role="group" aria-label="Work Skin"><button type="button" data-pv="skin:on" aria-pressed="true">Skin on</button><button type="button" data-pv="skin:off" aria-pressed="false">Skin off</button></div>
+        </div>
+        <div class="pv-scroll"><div class="pv-page" id="pv-page"><div id="workskin" class="userstuff" lang="en"></div></div></div>
+        <p class="hint" style="margin-top:8px">"Skin off" is what readers get in downloads, or with <i>Hide Creator's Style</i> on.</p>
+      </section>
+      <section class="panel">
+        <h2><span class="step-no">3</span> Copy into your chapter</h2>
+        <ol><li>In your chapter's editor on AO3, switch to <b>HTML</b> (not Rich Text).</li><li>Paste the code where the paper goes, then preview or post.</li></ol>
+        <div class="bar"><button type="button" class="btn" id="copy-code">Copy the newspaper</button><span class="status" id="code-status" aria-live="polite"></span></div>
+        <textarea class="code" id="code-out" readonly spellcheck="false" aria-label="Code for AO3"></textarea>
+        <p class="hint" style="margin-top:10px">AO3 can't store pictures: upload photos to an image host and use the direct link, ending in .png or .jpg. Your paper is saved in this browser as you work.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  /* *italics* and **bold**; a single line break inside a paragraph stays a line break */
+  function fmt(s) {
+    return esc(String(s == null ? "" : s).trim())
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?![*\w])/g, "$1<em>$2</em>")
+      .replace(/[ \t]*\n[ \t]*/g, "<br />");
+  }
+  function paras(s) { return String(s == null ? "" : s).replace(/\r/g, "").split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean); }
+  /* HTML back to what you'd type */
+  function unfmt(node) {
+    if (!node) return "";
+    var c = node.cloneNode(true);
+    c.querySelectorAll(".gx-sep, .np-sep").forEach(function (n) { n.remove(); });
+    c.querySelectorAll("br").forEach(function (n) { n.replaceWith("\u0001"); });
+    c.querySelectorAll("em, i").forEach(function (n) { n.replaceWith("*" + n.textContent + "*"); });
+    c.querySelectorAll("strong, b").forEach(function (n) { n.replaceWith("**" + n.textContent + "**"); });
+    return c.textContent.replace(/\s+/g, " ").replace(/\s*\u0001\s*/g, "\n").trim();
+  }
+  function opt(v, label, cur) { return '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? " selected" : "") + ">" + esc(label) + "</option>"; }
+  function flash(el, msg) { el.textContent = msg; clearTimeout(el._t); el._t = setTimeout(function () { el.textContent = ""; }, 2600); }
+  function copy(text, status) {
+    var fallback = function () {
+      var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      t.remove(); flash(status, ok ? "Copied." : "Couldn't copy. Open the code below and copy it by hand.");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { flash(status, "Copied."); }, fallback);
+    else fallback();
+  }
+  /* The preview uses the real Work Skin, with "#workskin" put in front of every rule the way AO3 does it */
+  function scope(css) {
+    return css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/([^{}]+)\{/g, function (m, sels) {
+      return sels.split(",").map(function (x) { return "#workskin " + x.trim(); }).join(", ") + " {";
+    });
+  }
+  var RAW_SKIN = $("#skin-css").textContent.trim() + "\n";
+  var skinStyle = document.createElement("style");
+  skinStyle.textContent = scope(RAW_SKIN);
+  document.head.appendChild(skinStyle);
+  $("#skin-out").value = RAW_SKIN;
+  $("#copy-skin").addEventListener("click", function () { copy(RAW_SKIN, $("#skin-status")); });
+  /* preview switches: page colour, width, skin on or off */
+  document.querySelectorAll("[data-pv]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var kv = b.dataset.pv.split(":"), page = $("#pv-page");
+      b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      if (kv[0] === "skin") skinStyle.disabled = kv[1] === "off"; else page.classList.toggle(kv[0], kv[1] === "on");
+    });
+  });
+
+  /* ---------- Choices ---------- */
+  var STYLES = [["broad", "Broadsheet"], ["tab", "Tabloid"], ["old", "Old newsprint"], ["home", "Hometown weekly"]];
+  var SHAPES = [["front", "Front page"], ["clip", "Clipping"], ["tape", "Clipping, taped in"]];
+  var LETTERS = [["uni", "Blackletter, on every device"], ["black", "Blackletter, as a real font"], ["serif", "Classic serif"], ["slab", "Slab"], ["block", "Block capitals"]];
+  var AUTO_LETTER = { broad: "uni", tab: "block", old: "serif", home: "slab" };
+  var WIDTHS = [["full", "Full width", 12], ["two", "Two thirds", 8], ["half", "Half", 6], ["third", "One third", 4], ["under", "Under the one above", 0]];
+  /* straight quotes become printed ones */
+  var fmtPlain = fmt;
+  function curl(s) {
+    return String(s == null ? "" : s).replace(/(^|[\s(\[])(\**)"(?=\S)/g, "$1$2“").replace(/([—–])"(?=[^\s*.,;:!?)\]])/g, "$1“").replace(/"/g, "”")
+      .replace(/(^|[\s(\[“])(\**)'(?=[^\s\d])/g, "$1$2‘").replace(/'/g, "’");
+  }
+  fmt = function (s) { return fmtPlain(curl(s)); };
+  var BOXES = [["notice", "Notice"], ["ad", "Advert"], ["rev", "Dark box"]];
+  var INKS = [["blue", "Blue pen"], ["red", "Red pen"], ["pencil", "Pencil"]];
+  function share(w) { return (WIDTHS.filter(function (x) { return x[0] === w; })[0] || WIDTHS[0])[2]; }
+
+  function story(o) { return Object.assign({ type: "story", width: "full", size: "auto", kick: "", head: "", deck: "", by: "", role: "", pic: "none", src: "", alt: "", cap: "", cred: "", picAt: "under", place: "", text: "", drop: false, cont: "" }, o || {}); }
+  function quote(o) { return Object.assign({ type: "quote", width: "third", text: "", by: "" }, o || {}); }
+  function box(o) { return Object.assign({ type: "box", width: "third", look: "notice", head: "", text: "" }, o || {}); }
+  var MAKE = { story: story, quote: quote, box: box };
+  function emptyState() { return { style: "broad", shape: "front", letter: "", strip: "", name: "", motto: "", left: "", date: "", right: "", scrawl: "", ink: "blue", items: [story({ drop: true })] }; }
+
+  /* ---------- Examples, one per paper ---------- */
+  var EXAMPLES = {
+    broad: { name: "The Gotham Gazette", motto: "Printing what we can prove since 1893", left: "Vol. CXVIII, No. 41", date: "Thursday, February 11, 2010", right: "Two dollars", items: [
+      story({ width: "two", kick: "Robbery", head: "Bank Crew Found Tied to Their Own Getaway Car", deck: "Five men were waiting for patrol on Moench Avenue, and none of them would say who had put them there", by: "Dana Whitlock", role: "Staff Writer", pic: "draw", alt: "The car on Moench Avenue, early Thursday", cap: "The men told officers they had been there for about an hour.", cred: "Gazette photo", drop: true,
+        text: "Five men wanted for Tuesday's robbery at Gotham Merchants Bank were found before dawn on Thursday, tied with cable to a stolen sedan two blocks from the Tenth Street bridge.\n\nPolice recovered all but $340 of the money. It was in the front seat, in the bank's own bags.\n\nA patrol car was sent to the corner at 4:50 a.m. after a caller who didn't give a name told the desk sergeant where to look. Officers described the men as cold, bruised and eager to be arrested.\n\n**No statement**\n\nA police spokesman said the department \"doesn't comment on unsolicited help.\" Asked whether the Major Crimes Unit had any idea who the caller was, he said the question had been noted.\n\nThe bank reopened at nine.", cont: "See ROBBERY, page A6" }),
+      story({ width: "third", head: "Bridge Vote Put Off Again", by: "Milo Harker", role: "City Hall Bureau", text: "The City Council spent four hours on the Narrows bridge on Wednesday and went home without voting on it.\n\nThe repairs were first approved in 1998. Engineers have closed one lane since then, and then the other lane on weekends.\n\nA spokesman for the mayor said the bridge was safe to drive on. Asked whether the mayor drives on it, he said he'd have to check.\n\nThe council meets again on March 3." }),
+      box({ width: "under", head: "Weather", text: "**Today:** Snow by noon, high 29\n**Tonight:** Clearing, wind off the river\n**Friday:** Gray" }),
+      quote({ width: "under", text: "I've been looking at that bridge all night and I'd like to go to jail now.", by: "One of the suspects, to the arresting officer" }),
+      box({ width: "full", look: "ad", head: "Lowry's Coats", text: "Every wool coat half price\nTricorner, next to the bus depot" })] },
+    tab: { strip: "INSIDE: Pier 9 sinks, city says it was like that already · Page 4", name: "Daily Bugle", motto: "New York's paper", left: "Late City Final", date: "Tuesday, October 8", right: "75 cents", items: [
+      story({ kick: "Bugle exclusive", head: "He Wrecked My Hot Dog Cart!", deck: "Masked menace swings off without paying, vendor says", by: "Bugle staff", pic: "draw", alt: "The cart, on its side, 57th and Lexington", cap: "FLATTENED: The cart was four months old.", cred: "Peter Parker for the Bugle", drop: true,
+        text: "The wall-crawling public nuisance known as Spider-Man struck again on Monday, and this time it was lunch.\n\nVendor Sal Petrakis, 61, had just opened his cart on 57th Street when a stolen armored truck came around the corner with Spider-Man stuck to the roof of it. The truck stopped. The cart did not survive.\n\n\"He said sorry,\" Petrakis told the Bugle. \"He webbed the umbrella back on. What am I supposed to do with an umbrella?\"\n\nPolice arrested three men in the truck. Nobody arrested Spider-Man, which is exactly the problem with this city." }),
+      story({ width: "half", head: "Subway Rat Gets a Name", text: "Riders on the Q have voted to call it Gerald. The rat couldn't be reached for comment, though several people tried." }),
+      box({ width: "half", look: "rev", head: "Were you there?", text: "Got a picture of the menace? The Bugle pays cash.\nCall the city desk, day or night." })] },
+    old: { strip: "Extra", name: "The Port Merrow Herald", left: "Forty-first year", date: "Monday, November 5, 1923", right: "Price three cents", items: [
+      story({ head: "Lighthouse Dark for a Third Night", deck: "Keeper and His Wife Not Found\nSupper Was Still on the Table\nFishing Boats Ordered to Stay in Harbor", place: "Port Merrow",
+        text: "The light on Gannet Rock has not been lit since Friday, and the two men who rowed out to see to it on Sunday came back before dark and would not go again.\n\nThey found the door bolted from the inside. When they had broken it in, they found a lamp burning in the kitchen, a supper laid for two, and nobody in the house. The keeper's boat was still tied at the landing.\n\nMr. Amos Tull, who was one of the two, says that the clock on the stairs had been stopped, and that every mirror in the place had been turned to face the wall.\n\nThe harbor master has asked all boats to keep in until the light is seen to. A crew from the Lighthouse Service is expected on Wednesday, if the weather holds." }),
+      box({ width: "half", head: "Lost", text: "A brass key on a green ribbon, between the chapel and the quay. Reward. Apply to the Herald." }),
+      box({ width: "half", look: "ad", head: "Dr. Pell's Nerve Tonic", text: "Sleep soundly! Dream of nothing!\nForty cents the bottle" })] },
+    home: { strip: "Bake sale Saturday · Please stop parking on the ball field", name: "The Millbrook Record", motto: "Every Wednesday", left: "Volume 62, No. 19", date: "May 12, 1999", right: "50 cents", items: [
+      story({ width: "two", head: "Goose Closes Library for Second Week", deck: "She's on the book drop, and she isn't moving", by: "Carol Dunning", pic: "draw", alt: "The goose, on the book drop", cap: "Staff have been leaving by the back door.", drop: true,
+        text: "The Millbrook Public Library will stay closed until at least Monday because of the goose.\n\nShe built a nest on top of the outdoor book drop over the last weekend in April, and has since bitten two librarians, a mailman and Pastor Dave.\n\n\"We did think about moving her,\" said head librarian Joan Ostrow. \"Then we tried it.\"\n\nOverdue fines are suspended. Anybody with a book due may keep it until the eggs hatch, which the county says should be about the 20th." }),
+      box({ width: "third", head: "This week", text: "**Wed:** Town meeting, 7 p.m.\n**Fri:** Fish fry, VFW hall\n**Sat:** Bake sale\n**Sun:** Nothing, enjoy it" }),
+      story({ width: "under", head: "Tigers Lose, but Closer", text: "Millbrook fell to Harlan Falls 9 to 7 on Friday. Last year it was 22 to nothing, and Coach Reyes bought everybody pizza." }),
+      quote({ width: "under", text: "She looked me in the eye and she did it on purpose.", by: "Pastor Dave" }),
+      box({ width: "full", look: "ad", head: "Free kittens", text: "Four left. One bites.\nAsk for Dot at the feed store" })] }
+  };
+  function exampleState(style, shape) { return Object.assign(emptyState(), { style: style, shape: shape || "front" }, JSON.parse(JSON.stringify(EXAMPLES[style]))); }
+
+  /* ---------- Sizes that fit a phone ----------
+     Work Skins can't ask how wide the screen is, so the size is picked here: small enough that
+     the longest word fits on a phone, and the whole headline takes two or three lines (five on a phone). */
+  var HEAD_SIZES = [1.15, 1.35, 1.6, 1.9, 2.25, 2.7, 3.2, 3.8, 4.6, 5.6], NAME_SIZES = [1.7, 2.1, 2.6, 3.1, 3.8];
+  var PHONE = 15.2;      /* em of text width on a 360px phone */
+  function longest(s) { return String(s).split(/[\s\-–—]+/).reduce(function (n, w) { return Math.max(n, w.length); }, 1); }
+  function pickSize(list, max) { var k = 0; list.forEach(function (v, i) { if (v <= max) k = i; }); return k; }
+  function headSize(s, st, width) {
+    var caps = st.style === "tab" || st.style === "old" || s.head === s.head.toUpperCase();
+    var f = st.style === "tab" ? 0.54 : caps ? 0.76 : st.style === "home" ? 0.62 : 0.54;
+    var clip = st.shape !== "front", w = clip ? 29 : { full: 49, two: 31, half: 23, third: 14.5 }[width] || 49;
+    var rows = width === "full" && !clip ? 1.7 : 2.8, top = clip ? 2.7 : { full: 5.6, two: 3.8, half: 2.25, third: 1.9 }[width] || 5.6;
+    if (st.style === "old" && !clip) top = Math.min(top, 3.8);
+    var len = Math.max(1, s.head.trim().length);
+    var k = pickSize(HEAD_SIZES, Math.min(top, PHONE / (longest(s.head) * f), 5 * PHONE / (len * f), rows * w / (len * f)));
+    k += { smaller: -1, bigger: 1, huge: 3 }[s.size] || 0;
+    return Math.max(1, Math.min(HEAD_SIZES.length, k + 1));
+  }
+  function nameSize(name, letter) {
+    var f = { uni: 0.68, black: 0.5, serif: 0.56, slab: 0.6, block: 0.52 }[letter] || 0.56, len = Math.max(1, name.trim().length);
+    return pickSize(NAME_SIZES, Math.min(PHONE / (longest(name) * f), 48 / (len * f))) + 1;
+  }
+  /* A to Z as the Fraktur letters in Unicode: these are characters, not a font, so phones have them too */
+  function fraktur(s) {
+    return String(s).replace(/[A-Za-z]/g, function (c) { var n = c.charCodeAt(0); return String.fromCodePoint(n < 97 ? 0x1D56C + n - 65 : 0x1D586 + n - 97); });
+  }
+  function unfraktur(s) {
+    return Array.from(String(s)).map(function (c) {
+      var n = c.codePointAt(0);
+      return n >= 0x1D56C && n <= 0x1D585 ? String.fromCharCode(65 + n - 0x1D56C) : n >= 0x1D586 && n <= 0x1D59F ? String.fromCharCode(97 + n - 0x1D586) : c;
+    }).join("");
+  }
+  function letterOf(st) { return st.letter || AUTO_LETTER[st.style]; }
+
+  /* ---------- HTML for AO3 ----------
+     Every line of text sits in its own <p> with no loose line breaks inside, because AO3 turns
+     those into <br>. Without the skin it still reads as a plain article, top to bottom. */
+  var SEP = '<span class="np-sep"> · </span>';
+  function P(cls, html) { return '<p class="' + cls + '">' + html + "</p>"; }
+  function lines(s) { return String(s || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean); }
+  function photoHTML(s) {
+    var src = s.src.trim();
+    if (s.pic === "none" || (s.pic === "link" && !src)) return "";
+    var out = s.pic === "link" ? P("np-pic", '<img src="' + esc(src) + '" alt="' + esc(s.alt.trim()) + '" />') : P("np-pic np-nopic", "<span>" + (fmt(s.alt) || "Photo") + "</span>");
+    var cap = [s.cap.trim() && fmt(s.cap), s.cred.trim() && '<span class="np-cred">' + fmt(s.cred) + "</span>"].filter(Boolean).join(" ");
+    return '<div class="np-photo">' + out + (cap ? P("np-cap", cap) : "") + "</div>";
+  }
+  function bodyHTML(s, st, width) {
+    var ps = paras(s.text); if (!ps.length) return "";
+    var wide = st.shape === "front" && (width === "full" || width === "two") && s.text.length > 420, first = true;
+    return '<div class="np-body' + (wide ? " np-cols" : "") + '">' + ps.map(function (p) {
+      var sub = p.match(/^\*\*([^*]+)\*\*$/), m;
+      if (sub) return P("np-sub", "<strong>" + fmt(sub[1]) + "</strong>");
+      if (!first) return P("np-par", fmt(p));
+      first = false;
+      if (s.place.trim()) return P("np-p1", '<span class="np-place">' + fmt(s.place) + "</span> – " + fmt(p));
+      if (s.drop && (m = curl(p).match(/^(["“‘']?[^\s*])([\s\S]*)$/))) return P("np-p1", '<span class="np-drop">' + esc(m[1]) + "</span>" + (/^\s/.test(m[2]) ? " " : "") + fmt(m[2]));
+      return P("np-p1", fmt(p));
+    }).join("\n") + "</div>";
+  }
+  /* what goes inside one story, quote or box */
+  function itemHTML(s, st, width) {
+    if (s.type === "quote") return '<div class="np-quote">' + P("np-q", "“" + fmt(s.text.trim().replace(/^["“]|["”]$/g, "") || "…") + "”") + (s.by.trim() ? P("np-qby", fmt(s.by)) : "") + "</div>";
+    if (s.type === "box") {
+      var bl = lines(s.text).map(function (l) { return P("np-bl", fmt(l)); });
+      return '<div class="np-box np-' + s.look + '">' + (s.head.trim() ? P("np-boxh", "<strong>" + fmt(s.head) + "</strong>") : "") + (bl.join("\n") || (s.head.trim() ? "" : P("np-bl", "…"))) + "</div>";
+    }
+    var out = [], photo = photoHTML(s);
+    if (photo && s.picAt === "top") out.push(photo);
+    if (s.kick.trim()) out.push(P("np-kick", fmt(s.kick)));
+    if (s.head.trim()) out.push(P("np-head np-h" + headSize(s, st, width), "<strong>" + fmt(s.head) + "</strong>"));
+    lines(s.deck).forEach(function (d) { out.push(P("np-deck", fmt(d))); });
+    if (photo && s.picAt !== "top") out.push(photo);
+    if (s.by.trim()) out.push(P("np-by", "By <strong>" + fmt(s.by) + "</strong>" + (s.role.trim() ? ", " + fmt(s.role) : "")));
+    var body = bodyHTML(s, st, width); if (body) out.push(body);
+    if (s.cont.trim()) out.push(P("np-cont", fmt(s.cont)));
+    return out.join("\n") || P("np-par", "…");
+  }
+  /* one column: a story, and whatever was set to go under it */
+  function columnHTML(col, st) {
+    var inner = col.items.map(function (s) { return itemHTML(s, st, col.width); });
+    if (inner.length > 1) inner = inner.map(function (h, i) { return '<div class="np-piece' + (i ? " np-below" + (col.items[i].type === "story" ? " np-rule" : "") : "") + '">\n' + h + "\n</div>"; });
+    return '<div class="np-story' + (col.width === "full" ? "" : " np-w-" + col.width) + '">\n' + inner.join("\n") + "\n</div>";
+  }
+  function buildHTML(st) {
+    var clip = st.shape !== "front", L = letterOf(st), out = [], name = st.name.trim() || "The Daily Paper";
+    var cls = "np-page np-" + st.style + (clip ? " np-clip" : "") + (st.shape === "tape" ? " np-tape" : "");
+    var folio = [["l", st.left], ["d", st.date], ["r", st.right]].filter(function (x) { return x[1].trim(); }).map(function (x) { return '<span class="np-f' + x[0] + '">' + fmt(x[1]) + "</span>"; });
+    if (clip) {
+      if (st.name.trim()) folio.unshift("<strong>" + fmt(st.name) + "</strong>");
+    } else {
+      if (st.strip.trim()) out.push(P("np-strip", fmt(st.strip)));
+      out.push('<div class="np-mast">' + P("np-name np-n-" + L + " np-m" + nameSize(name, L), "<strong>" + (L === "uni" ? esc(fraktur(curl(name))) : esc(curl(name))) + "</strong>") + (st.motto.trim() ? P("np-motto", fmt(st.motto)) : "") + "</div>");
+    }
+    if (folio.length) out.push(P("np-folio", folio.join(SEP)));
+    /* fill rows: keep adding items until the next one wouldn't fit across the page */
+    var rows = [], sum = 99, col = null;
+    st.items.forEach(function (it) {
+      if (!clip && it.width === "under" && col) { col.items.push(it); return; }
+      col = { width: clip || it.width === "under" ? "full" : it.width, items: [it] };
+      var n = share(col.width);
+      if (sum + n > 12) { rows.push([]); sum = 0; }
+      rows[rows.length - 1].push(col); sum += n;
+    });
+    rows.forEach(function (r, i) {
+      out.push('<div class="np-row ' + (i ? "np-line" : "np-first") + '">\n' + r.map(function (c) { return columnHTML(c, st); }).join("\n") + "\n</div>");
+    });
+    if (st.scrawl.trim()) out.push(P("np-scrawl np-ink-" + st.ink, fmt(st.scrawl)));
+    return '<div class="' + cls + '">\n' + out.join("\n") + "\n</div>";
+  }
+
+  /* ---------- Reading a paper back in ---------- */
+  function readHTML(code) {
+    var doc = new DOMParser().parseFromString(code, "text/html");
+    return [].map.call(doc.querySelectorAll(".np-page"), function (el) {
+      var st = emptyState(), has = function (c) { return el.classList.contains(c); };
+      var get = function (s, r) { return unfmt((r || el).querySelector(s)); }, bare = function (s) { return s.replace(/^\*\*([\s\S]*)\*\*$/, "$1"); };
+      var each = function (s, r) { return [].map.call((r || el).querySelectorAll(s), unfmt); };
+      STYLES.forEach(function (x) { if (has("np-" + x[0])) st.style = x[0]; });
+      st.shape = has("np-tape") ? "tape" : has("np-clip") ? "clip" : "front";
+      var nm = el.querySelector(".np-name");
+      if (nm) { LETTERS.forEach(function (x) { if (nm.classList.contains("np-n-" + x[0])) st.letter = x[0] === AUTO_LETTER[st.style] ? "" : x[0]; }); st.name = unfraktur(nm.textContent.trim()); }
+      else st.name = bare(get(".np-folio > strong"));
+      st.left = get(".np-fl"); st.date = get(".np-fd"); st.right = get(".np-fr");
+      st.strip = get(".np-strip"); st.motto = get(".np-motto"); st.scrawl = get(".np-scrawl");
+      INKS.forEach(function (x) { if (el.querySelector(".np-ink-" + x[0])) st.ink = x[0]; });
+      var pieces = [].filter.call(el.querySelectorAll(".np-story, .np-piece"), function (n) { return !n.querySelector(".np-piece"); });
+      st.items = pieces.map(function (n) {
+        var cw = "full", w, home = n.closest(".np-story"); WIDTHS.forEach(function (x) { if (home.classList.contains("np-w-" + x[0])) cw = x[0]; });
+        w = n.classList.contains("np-below") ? "under" : cw;
+        var q = n.querySelector(".np-quote"), b = n.querySelector(".np-box");
+        if (q) return quote({ width: w, text: get(".np-q", n).replace(/^“|”$/g, ""), by: get(".np-qby", n) });
+        if (b) {
+          var lk = "notice"; BOXES.forEach(function (x) { if (b.classList.contains("np-" + x[0])) lk = x[0]; });
+          return box({ width: w, look: lk, head: bare(get(".np-boxh", n)), text: each(".np-bl", n).join("\n") });
+        }
+        var s = story({ width: w, kick: get(".np-kick", n), head: bare(get(".np-head", n)), deck: each(".np-deck", n).join("\n"), cont: get(".np-cont", n) });
+        var by = n.querySelector(".np-by"), ph = n.querySelector(".np-photo"), bd = n.querySelector(".np-body");
+        if (by) { s.by = bare(unfmt(by.querySelector("strong"))); s.role = unfmt(by).replace(/^By \*\*[\s\S]*?\*\*(, )?/, ""); }
+        if (ph) {
+          var im = ph.querySelector("img"), cr = ph.querySelector(".np-cred"), hd = n.querySelector(".np-kick, .np-head");
+          if (im) { s.pic = "link"; s.src = im.getAttribute("src") || ""; s.alt = im.getAttribute("alt") || ""; } else { s.pic = "draw"; s.alt = get(".np-nopic span", ph); }
+          if (cr) { s.cred = unfmt(cr); cr.remove(); }
+          s.cap = get(".np-cap", ph);
+          s.picAt = hd && (ph.compareDocumentPosition(hd) & 4) ? "top" : "under";
+        }
+        if (bd) {
+          var pl = bd.querySelector(".np-place");
+          if (pl) { s.place = unfmt(pl); if (pl.nextSibling) pl.nextSibling.textContent = pl.nextSibling.textContent.replace(/^\s*–\s*/, ""); pl.remove(); }
+          s.drop = !!bd.querySelector(".np-drop");
+          s.text = each("p", bd).join("\n\n");
+        }
+        /* the size you picked, if it isn't the automatic one */
+        var h = n.querySelector(".np-head"), k = h && (h.className.match(/np-h(\d+)/) || [])[1];
+        if (k) { var d = Number(k) - headSize(s, st, cw); s.size = d < 0 ? "smaller" : d > 1 ? "huge" : d > 0 ? "bigger" : "auto"; }
+        return s;
+      });
+      if (!st.items.length) st.items = [story()];
+      return st;
+    });
+  }
+  /* plain text, or a quoted clipping from a chapter:
+       > **THE PAPER** · Friday, July 11, 1997 · Page 4
+       > **HEADLINE**
+       > The story. */
+  function readText(src) {
+    var ls = String(src).replace(/\r\n?/g, "\n").split("\n"), quoted = ls.some(function (l) { return /^>/.test(l); });
+    var NAME = /^\*\*([^*]+)\*\*\s*·\s*(.+)$/, groups = [], cur = null;
+    ls.forEach(function (l) {
+      var q = l.match(/^>\s?(.*)$/);
+      if (quoted && !q) { cur = null; return; }
+      var t = (q ? q[1] : l).trim();
+      if (!cur || NAME.test(t)) { cur = []; groups.push(cur); }
+      cur.push(t);
+    });
+    return groups.map(function (g) {
+      var ps = paras(g.join("\n")), st = emptyState(), m, s = story({ drop: true });
+      if (!ps.length || (quoted && !NAME.test(ps[0]))) return null;
+      st.shape = "clip"; st.style = state.style;
+      if ((m = ps[0].match(NAME))) {
+        ps.shift(); st.name = m[1]; var d = m[2].replace(/[*_]/g, "").split(/\s+·\s+/); st.date = d[0] || ""; st.right = d.slice(1).join(" · ");
+      }
+      if (ps.length > 1 || (ps[0] && ps[0].length < 120)) s.head = (ps.shift() || "").replace(/\*\*/g, "");
+      if (ps[0] && ps[0].length < 90 && (m = ps[0].replace(/\*/g, "").match(/^By\s+([^,]+)(?:,\s*(.+))?$/i))) { s.by = m[1].trim(); s.role = m[2] || ""; ps.shift(); }
+      s.text = ps.map(function (p) { return p.replace(/\s*\n\s*/g, " ").replace(/(^|[\s(])_([^_]+)_/g, "$1*$2*"); }).join("\n\n");
+      st.items = [s];
+      return st;
+    }).filter(Boolean);
+  }
+
+  /* ---------- State ---------- */
+  var KEY = "newspapers-ao3:v1", state = null;
+  function tidy(st) {
+    if (!st || !Array.isArray(st.items)) return null;
+    st = Object.assign(emptyState(), st);
+    st.items = st.items.filter(function (i) { return i && MAKE[i.type]; }).map(function (i) { return MAKE[i.type](i); });
+    if (!EXAMPLES[st.style]) st.style = "broad";
+    return st;
+  }
+  try { state = tidy(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { state = null; }
+  if (!state) state = exampleState("broad");
+
+  /* ---------- Editor ---------- */
+  function inp(f, label, v, ph, wide) { return '<div class="field' + (wide ? " wide" : "") + '"><label>' + label + '<input type="text" data-f="' + f + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '"></label></div>'; }
+  function area(f, label, v, ph, rows) { return '<div class="field wide"><label>' + label + '<textarea data-f="' + f + '" rows="' + (rows || 2) + '" placeholder="' + esc(ph || "") + '">' + esc(v) + "</textarea></label></div>"; }
+  function sel(f, label, list, cur) { return '<div class="field"><label>' + label + '<select data-f="' + f + '">' + list.map(function (o) { return opt(o[0], o[1], cur); }).join("") + "</select></label></div>"; }
+  function segHTML(list, cur, key) { return list.map(function (o) { return '<button type="button" data-' + key + '="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + o[1] + "</button>"; }).join(""); }
+  var TITLE = { story: "Story", quote: "Pull quote", box: "Box or advert" };
+  function fieldsHTML(s, clip) {
+    var w = clip ? "" : sel("width", "Width", WIDTHS, s.width);
+    if (s.type === "quote") return '<div class="grid">' + w + inp("by", "Who said it", s.by, "") + area("text", "Quote", s.text, "", 2) + "</div>";
+    if (s.type === "box") return '<div class="grid">' + w + sel("look", "Kind", BOXES, s.look) + inp("head", "Title", s.head, "Weather", true) + area("text", "Text, one line each", s.text, "**Today:** Snow by noon", 3) + "</div>";
+    return '<div class="grid">' + area("head", "Headline", s.head, "", 1) + w + sel("size", "Headline size", [["auto", "Automatic"], ["smaller", "Smaller"], ["bigger", "Bigger"], ["huge", "Huge (may not fit phones)"]], s.size) + inp("kick", "Line above it (optional)", s.kick, "Exclusive") +
+      area("deck", "Under the headline, one line each (optional)", s.deck, "", 1) +
+      inp("by", "By (optional)", s.by, "Vicki Vale") + inp("role", "Their job (optional)", s.role, "Staff Writer") + inp("place", "Place (optional)", s.place, "Gotham City") +
+      area("text", "Story", s.text, "An empty line starts a new paragraph. A paragraph that's all **bold** becomes a small heading.", 7) +
+      sel("pic", "Photo", [["none", "None"], ["link", "Picture link"], ["draw", "Printed stand-in with words"]], s.pic) +
+      (s.pic === "none" ? "" : sel("picAt", "Photo goes", [["under", "Under the headline"], ["top", "Above the headline"]], s.picAt) + (s.pic === "link" ? inp("src", "Direct picture link", s.src, "https://…/photo.jpg", true) : "") +
+        inp("alt", "What the photo shows", s.alt, "The Batman on the roof of the bank", true) + inp("cap", "Caption (optional)", s.cap, "") + inp("cred", "Credit (optional)", s.cred, "Gazette photo")) +
+      inp("cont", "Last line (optional)", s.cont, "See ROBBERY, page A6") + "</div>" +
+      (s.place.trim() ? "" : '<label class="check"><input type="checkbox" data-f="drop"' + (s.drop ? " checked" : "") + "> Big first letter</label>");
+  }
+  var paperEl = $("#paper"), items = $("#items"), ws = $("#workskin");
+  function renderEditor() {
+    var clip = state.shape !== "front", L = letterOf(state), autoName = LETTERS.filter(function (x) { return x[0] === AUTO_LETTER[state.style]; })[0][1];
+    $("#styles").innerHTML = segHTML(STYLES, state.style, "style");
+    $("#shapes").innerHTML = segHTML(SHAPES, state.shape, "shape");
+    paperEl.innerHTML = '<div class="grid">' + inp("name", "Name of the paper", state.name, "The Gotham Gazette", true) +
+      (clip ? "" : sel("letter", "Lettering", [["", "Automatic (" + autoName.toLowerCase() + ")"]].concat(LETTERS), state.letter) + inp("motto", "Motto (optional)", state.motto, "")) +
+      inp("date", "Date", state.date, "Friday, November 5, 2010") + inp("left", clip ? "Before the date (optional)" : "Left of the date", state.left, clip ? "" : "Vol. CXVIII, No. 41") + inp("right", clip ? "After the date" : "Right of the date", state.right, clip ? "Page 6" : "Two dollars") +
+      (clip ? "" : inp("strip", "Line across the top (optional)", state.strip, "INSIDE: …", true)) +
+      inp("scrawl", "Something written on it by hand (optional)", state.scrawl, "Same house. 14 years apart.", true) + (state.scrawl ? sel("ink", "Written in", INKS, state.ink) : "") + "</div>" +
+      (!clip && L === "uni" ? '<p class="hint">These letters show on every phone and computer, but screen readers stumble over them. <b>Classic serif</b> is the easy one for them.</p>' : "") +
+      (!clip && L === "black" ? '<p class="hint">AO3 can\'t load fonts, so only readers who have an Old English font see it. Everyone else gets a book serif.</p>' : "");
+    items.innerHTML = state.items.map(function (s, i) {
+      return '<div class="it" data-i="' + i + '"><div class="it-top">' + TITLE[s.type] + '<span class="it-tools">' +
+        '<button type="button" class="icon-btn" data-act="up" title="Move up" aria-label="Move up"' + (i ? "" : " disabled") + '>↑</button>' +
+        '<button type="button" class="icon-btn" data-act="down" title="Move down" aria-label="Move down"' + (i < state.items.length - 1 ? "" : " disabled") + '>↓</button>' +
+        '<button type="button" class="icon-btn" data-act="dup" title="Duplicate" aria-label="Duplicate">⧉</button><button type="button" class="icon-btn" data-act="del" title="Delete" aria-label="Delete">×</button></span></div>' + fieldsHTML(s, clip) + "</div>";
+    }).join("");
+  }
+  function render() {
+    var html = buildHTML(state);
+    ws.innerHTML = "<p>The story goes on around the paper, in AO3's own type.</p>\n" + html;
+    $("#code-out").value = html;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private window: fine */ }
+  }
+  function all() { renderEditor(); render(); }
+  /* these change which other fields are there, so the form is drawn again */
+  var REDRAW = /^(letter|pic|scrawl|place)$/;
+  function onField(e, o, where) {
+    var el = e.target, f = el.dataset.f; if (!f) return;
+    var before = !!String(o[f] || "").trim();
+    o[f] = el.type === "checkbox" ? el.checked : el.value; render();
+    if (REDRAW.test(f) && (el.tagName === "SELECT" || before !== !!String(o[f]).trim())) {
+      renderEditor();
+      var again = $(where + ' [data-f="' + f + '"]');
+      if (again) { again.focus(); if (again.tagName === "INPUT") again.setSelectionRange(again.value.length, again.value.length); }
+    }
+  }
+  paperEl.addEventListener("input", function (e) { onField(e, state, "#paper"); });
+  items.addEventListener("input", function (e) { var i = e.target.closest(".it").dataset.i; onField(e, state.items[Number(i)], '.it[data-i="' + i + '"]'); });
+  items.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]"); if (!b) return;
+    var i = Number(b.closest(".it").dataset.i), a = b.dataset.act, L = state.items;
+    if (a === "up") L.splice(i - 1, 0, L.splice(i, 1)[0]);
+    if (a === "down") L.splice(i + 1, 0, L.splice(i, 1)[0]);
+    if (a === "dup") L.splice(i + 1, 0, JSON.parse(JSON.stringify(L[i])));
+    if (a === "del") L.splice(i, 1);
+    all();
+  });
+  document.querySelectorAll("[data-add]").forEach(function (b) {
+    b.addEventListener("click", function () { state.items.push(MAKE[b.dataset.add](b.dataset.add === "story" ? { width: "half" } : {})); all(); items.lastElementChild.scrollIntoView({ block: "nearest" }); });
+  });
+  $("#styles").addEventListener("click", function (e) { var b = e.target.closest("[data-style]"); if (b) { state.style = b.dataset.style; all(); } });
+  $("#shapes").addEventListener("click", function (e) { var b = e.target.closest("[data-shape]"); if (b) { state.shape = b.dataset.shape; all(); } });
+
+  /* ---------- Paste, copy, clear ---------- */
+  var found = [];
+  function loadOne(i) { state = tidy(JSON.parse(JSON.stringify(found[i]))); all(); }
+  $("#paste-btn").addEventListener("click", function () {
+    var src = $("#paste-in").value, st = $("#paste-status"), pick = $("#paste-pick");
+    found = /class="np-page/.test(src) ? readHTML(src) : readText(src);
+    pick.innerHTML = "";
+    if (!found.length) { st.className = "hint bad"; st.textContent = "No newspaper found in that."; return; }
+    loadOne(0); st.className = "hint ok"; st.textContent = found.length === 1 ? "Loaded." : "Found " + found.length + ". Pick one:";
+    if (found.length > 1) pick.innerHTML = found.map(function (p, i) { var h = (p.items[0] || {}).head || p.name || "Paper " + (i + 1); return '<button type="button" class="btn-small" data-pick="' + i + '">' + esc(h.length > 40 ? h.slice(0, 38) + "…" : h) + "</button>"; }).join(" ");
+  });
+  $("#paste-pick").addEventListener("click", function (e) { var b = e.target.closest("[data-pick]"); if (b) loadOne(Number(b.dataset.pick)); });
+  $("#copy-code").addEventListener("click", function () { copy($("#code-out").value, $("#code-status")); });
+  $("#example-btn").addEventListener("click", function () { state = exampleState(state.style, state.shape); all(); });
+  $("#clear-btn").addEventListener("click", function () {
+    var b = this;
+    if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Clear"; state = Object.assign(emptyState(), { style: state.style, shape: state.shape }); all(); return; }
+    b.dataset.armed = "1"; b.textContent = "Click again to clear";
+    setTimeout(function () { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Clear"; } }, 3500);
+  });
+  all();
+
+})();
+</script>
+</body>
+</html>

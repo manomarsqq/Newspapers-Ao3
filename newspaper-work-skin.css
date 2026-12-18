@@ -1,0 +1,276 @@
+/* =====================================================================
+   NEWSPAPERS: AO3 Work Skin (front pages and clippings)
+
+   HOW TO INSTALL
+   AO3 Dashboard > Skins > My Work Skins > Create Work Skin, paste this
+   whole file, save. Then on your work's Edit page pick it under
+   "Select Work Skin".
+
+   ALREADY HAVE A WORK SKIN ON THAT WORK?
+   A work can only use one. Open the skin you have, paste this file
+   under what's already there and save. Every class here starts with
+   "np-", so it won't touch your other boxes.
+
+   WHAT'S IN HERE
+   1. The sheet        paper, strip, name, date line
+   2. Stories          rows, headlines, decks, bylines, columns
+   3. Photos           real ones, and a printed stand-in
+   4. Quotes and boxes pull quotes, notices, ads
+   5. Clippings        one story cut out, taped in, written on
+   6. The four papers  Broadsheet, Tabloid, Old newsprint, Hometown
+
+   HOW IT FITS PHONES
+   AO3 throws away @media rules, so nothing here asks how wide the
+   screen is. Stories have a smallest width and drop under each other
+   when they run out of room, and the columns do the same.
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. THE SHEET
+   ===================================================================== */
+.np-page {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 54em;
+  margin: 1.8em auto;
+  padding: 1em 1.1em 1.3em;
+  overflow: hidden;
+  background-color: #f8f6ef;
+  color: #17140f;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 1em;
+  line-height: 1.45;
+  text-align: left;
+}
+.np-page p { margin: 0; padding: 0; text-indent: 0; }
+.np-page img { max-width: 100%; height: auto; border: 0; }
+.np-page .np-sep { display: none; }          /* dots that only show when the skin is off */
+
+.np-page .np-strip { margin-bottom: 0.6em; text-align: center; font-size: 0.86em; line-height: 1.35; }
+
+.np-page .np-name { text-align: center; font-size: 3em; line-height: 1.05; margin: 0.05em 0 0.1em; font-weight: normal; }
+.np-page .np-name strong { font-weight: inherit; }
+.np-page .np-m1 { font-size: 1.7em; }        /* longer names get smaller, so they fit a phone */
+.np-page .np-m2 { font-size: 2.1em; }
+.np-page .np-m3 { font-size: 2.6em; }
+.np-page .np-m4 { font-size: 3.1em; }
+.np-page .np-m5 { font-size: 3.8em; }
+.np-page .np-n-black { font-family: "Old English Text MT", "Engravers Old English BT", UnifrakturCook, "Goudy Text MT", Luminari, "Palatino Linotype", Palatino, Georgia, serif; }
+.np-page .np-n-uni   { font-family: "Cambria Math", "STIX Two Math", "Noto Sans Math", Georgia, serif; line-height: 1.15; }
+.np-page .np-n-serif { font-family: "Bodoni 72", "Bodoni MT", Didot, "Playfair Display", "Times New Roman", Times, serif; font-weight: bold; letter-spacing: -0.01em; }
+.np-page .np-n-slab  { font-family: Rockwell, "Rockwell Nova", "Roboto Slab", "American Typewriter", Georgia, serif; font-weight: bold; }
+.np-page .np-n-block { font-family: Impact, Haettenschweiler, "Arial Narrow Bold", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif; text-transform: uppercase; }
+
+.np-page .np-motto { text-align: center; font-size: 0.84em; font-style: italic; margin-bottom: 0.35em; }
+.np-page .np-folio {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 1.5em;
+  margin: 0.4em 0 0;
+  padding: 0.28em 0.1em;
+  border-top: 1px solid #17140f;
+  border-bottom: 4px double #17140f;
+  font-size: 0.76em;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+}
+
+
+/* =====================================================================
+   2. STORIES
+   The thin lines between stories are each story's own left and top
+   edge, pulled 1px outside the row so the outer ones get cut off.
+   ===================================================================== */
+.np-page .np-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 1em -0.9em 0;
+  padding-top: 1em;
+  overflow: hidden;
+}
+.np-page .np-line { position: relative; }
+.np-page .np-line::before { content: ""; position: absolute; top: 0; left: 0.9em; right: 0.9em; border-top: 1px solid #8d8678; }
+.np-page .np-first { padding-top: 0; }
+.np-page .np-story {
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0 0 0.2em -1px;
+  padding: 0 0.9em 0.6em;
+  border-left: 1px solid #b3ac9c;
+}
+.np-page .np-w-two   { flex: 2 1 21em; }
+.np-page .np-w-half  { flex: 1 1 17em; }
+.np-page .np-w-third { flex: 1 1 12.5em; }
+.np-page .np-below { margin-top: 0.9em; }
+.np-page .np-rule { padding-top: 0.9em; border-top: 1px solid #b3ac9c; }
+
+.np-page .np-kick { font-size: 0.8em; line-height: 1.3; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.3em; }
+.np-page .np-head { font-weight: bold; line-height: 1.08; margin: 0 0 0.22em; font-family: "Times New Roman", Times, Georgia, serif; hyphens: none; }
+.np-page .np-head strong { font-weight: inherit; }
+.np-page .np-h1 { font-size: 1.15em; }
+.np-page .np-h2 { font-size: 1.35em; }
+.np-page .np-h3 { font-size: 1.6em; }
+.np-page .np-h4 { font-size: 1.9em; }
+.np-page .np-h5 { font-size: 2.25em; }
+.np-page .np-h6 { font-size: 2.7em; }
+.np-page .np-h7 { font-size: 3.2em; }
+.np-page .np-h8 { font-size: 3.8em; }
+.np-page .np-h9 { font-size: 4.6em; }
+.np-page .np-h10 { font-size: 5.6em; }
+.np-page .np-deck { font-size: 1.08em; line-height: 1.3; font-style: italic; margin: 0 0 0.45em; }
+.np-page .np-by { font-size: 0.8em; line-height: 1.35; margin: 0.35em 0 0.7em; letter-spacing: 0.02em; }
+.np-page .np-by strong { font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.np-page .np-body { font-size: 0.94em; line-height: 1.45; }
+.np-page .np-body p { text-align: justify; text-indent: 1.2em; hyphens: auto; }
+.np-page .np-body p.np-p1 { text-indent: 0; }
+.np-page .np-body p.np-sub { text-align: left; text-indent: 0; font-weight: bold; margin: 0.7em 0 0.2em; line-height: 1.25; page-break-after: avoid; }
+.np-page .np-cols { column-width: 14.5em; column-gap: 1.7em; column-rule: 1px solid #b3ac9c; orphans: 2; widows: 2; }
+.np-page .np-place { text-transform: uppercase; font-size: 0.9em; font-weight: bold; letter-spacing: 0.03em; }
+.np-page .np-drop { float: left; font-size: 3.25em; line-height: 0.82; padding: 0.06em 0.08em 0 0; font-family: "Times New Roman", Times, Georgia, serif; font-weight: bold; }
+.np-page .np-cont { margin-top: 0.5em; font-size: 0.8em; text-align: right; font-style: italic; }
+
+
+/* =====================================================================
+   3. PHOTOS
+   Pictures print in black and white (the Tabloid keeps its colour).
+   np-nopic is a grey dotted print with the description on it, for
+   when there's no picture to link.
+   ===================================================================== */
+.np-page .np-photo { margin: 0 0 0.9em; }
+.np-page .np-pic { line-height: 1; text-align: center; }
+.np-page .np-pic img { width: 100%; filter: grayscale(100%) contrast(112%); }
+.np-page .np-nopic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 13em;
+  padding: 1.5em;
+  background-color: #8f8a80;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(20, 18, 14, 0.55) 0, rgba(20, 18, 14, 0.55) 1px, transparent 2px),
+    linear-gradient(160deg, #c3beb3 0%, #8c877c 45%, #55514a 100%);
+  background-size: 5px 5px, 100% 100%;
+  line-height: 1.4;
+}
+.np-page .np-nopic span { padding: 0.3em 0.7em; background-color: rgba(248, 246, 239, 0.92); color: #17140f; font-size: 0.86em; font-style: italic; text-align: center; }
+.np-page .np-cap { margin-top: 0.35em; font-size: 0.78em; line-height: 1.35; font-family: Arial, Helvetica, sans-serif; }
+.np-page .np-cred { font-size: 0.86em; letter-spacing: 0.03em; opacity: 0.75; }
+
+
+/* =====================================================================
+   4. QUOTES AND BOXES
+   ===================================================================== */
+.np-page .np-quote { margin: 0.2em 0; padding: 0.7em 0; border-top: 3px solid #17140f; border-bottom: 1px solid #17140f; }
+.np-page .np-q { font-size: 1.45em; line-height: 1.22; font-family: "Times New Roman", Times, Georgia, serif; }
+.np-page .np-qby { margin-top: 0.5em; font-size: 0.82em; font-weight: bold; }
+
+.np-page .np-box { box-sizing: border-box; padding: 0.7em 0.9em 0.8em; border: 1px solid #17140f; font-size: 0.9em; }
+.np-page .np-boxh { font-weight: bold; font-size: 1.1em; line-height: 1.2; text-align: center; padding-bottom: 0.35em; margin-bottom: 0.5em; border-bottom: 1px solid #17140f; }
+.np-page .np-box .np-bl { margin-top: 0.4em; line-height: 1.4; }
+.np-page .np-ad { border: 5px double #17140f; text-align: center; padding: 1em; }
+.np-page .np-ad .np-boxh { border-bottom: 0; font-size: 1.6em; margin-bottom: 0.1em; text-transform: uppercase; }
+.np-page .np-ad .np-bl { text-align: center; }
+.np-page .np-rev { background-color: #17140f; color: #f8f6ef; border-color: #17140f; }
+.np-page .np-rev .np-boxh { border-bottom-color: #f8f6ef; }
+
+
+/* =====================================================================
+   5. CLIPPINGS
+   One story cut out of the paper. np-tape tilts it and tapes it down;
+   np-scrawl is what somebody wrote on it.
+   ===================================================================== */
+.np-clip { max-width: 33em; padding: 0.9em 1.1em 1.1em; }
+.np-clip .np-row { margin-top: 0.7em; }
+.np-clip .np-folio { justify-content: flex-start; column-gap: 0.9em; border-top: 0; border-bottom: 1px solid #17140f; margin: 0; }
+.np-clip .np-folio strong { text-transform: uppercase; letter-spacing: 0.05em; }
+.np-tape { overflow: visible; margin-top: 2.6em; margin-bottom: 2.4em; transform: rotate(-0.8deg); }
+.np-tape::before { content: ""; position: absolute; top: -13px; left: 50%; width: 96px; height: 26px; margin-left: -48px; background-color: rgba(233, 222, 170, 0.72); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transform: rotate(2.4deg); }
+.np-page .np-scrawl {
+  margin: 0.9em 0 0;
+  font-family: "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive;
+  font-size: 1.25em;
+  line-height: 1.35;
+  text-align: center;
+  color: #1f3f97;
+  transform: rotate(-1.6deg);
+}
+.np-page .np-ink-red { color: #b3201a; }
+.np-page .np-ink-pencil { color: #56524b; }
+
+
+/* =====================================================================
+   6. THE FOUR PAPERS
+   ===================================================================== */
+
+/* ---------- Broadsheet: the serious one (the rules above, as they are) ---------- */
+.np-broad .np-h8, .np-broad .np-h9 { letter-spacing: -0.015em; }
+.np-broad .np-strip { border-bottom: 1px solid #b3ac9c; padding-bottom: 0.45em; }
+
+/* ---------- Tabloid: red block, shouting ---------- */
+.np-tab { background-color: #ffffff; color: #111111; padding-top: 0; }
+.np-tab .np-strip { margin: 0 -1.35em; padding: 0.5em 1.35em; background-color: #111111; color: #ffe100; font-family: Arial, Helvetica, sans-serif; font-weight: bold; }
+.np-tab .np-mast { margin: 0 -1.1em; padding: 0.45em 1.1em 0.5em; background-color: #d0121b; color: #ffffff; }
+.np-tab .np-name { text-align: center; letter-spacing: 0.01em; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35); margin: 0; }
+.np-tab .np-motto { color: #ffffff; font-family: Arial, Helvetica, sans-serif; font-weight: bold; margin: 0.2em 0 0; }
+.np-tab .np-folio { border: 0; border-bottom: 3px solid #111111; font-family: Arial, Helvetica, sans-serif; font-weight: bold; text-transform: uppercase; }
+.np-tab .np-kick { display: table; background-color: #ffe100; color: #111111; padding: 0.2em 0.6em; font-family: Arial, Helvetica, sans-serif; margin-bottom: 0.5em; }
+.np-tab .np-head { font-family: Impact, Haettenschweiler, "Arial Narrow Bold", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif; font-weight: normal; text-transform: uppercase; line-height: 1.04; letter-spacing: 0.005em; }
+.np-tab .np-deck { font-family: Arial, Helvetica, sans-serif; font-style: normal; font-weight: bold; }
+.np-tab .np-by { font-family: Arial, Helvetica, sans-serif; }
+.np-tab .np-by strong { color: #d0121b; }
+.np-tab .np-pic img { filter: none; }
+.np-tab .np-drop { font-family: Impact, "Arial Narrow", sans-serif; color: #d0121b; font-weight: normal; }
+.np-tab .np-quote { border-top: 5px solid #d0121b; }
+.np-tab .np-q { font-family: Arial, Helvetica, sans-serif; font-weight: bold; }
+.np-tab .np-rev { background-color: #d0121b; border-color: #d0121b; color: #ffffff; }
+.np-tab .np-box { font-family: Arial, Helvetica, sans-serif; }
+
+/* ---------- Old newsprint: browned, centred, every deck its own line ---------- */
+.np-old {
+  background-color: #e8dcbd;
+  background-image:
+    radial-gradient(ellipse at 88% 8%, rgba(140, 98, 40, 0.28) 0, transparent 32%),
+    radial-gradient(ellipse at 6% 94%, rgba(140, 98, 40, 0.32) 0, transparent 38%),
+    linear-gradient(90deg, rgba(120, 84, 34, 0.2) 0%, transparent 5%, transparent 49.6%, rgba(110, 78, 34, 0.2) 50%, transparent 50.5%, transparent 95%, rgba(120, 84, 34, 0.2) 100%);
+  color: #2b2115;
+}
+.np-old .np-name { letter-spacing: 0.02em; }
+.np-old .np-folio { border-top: 3px double #2b2115; border-bottom: 3px double #2b2115; text-transform: uppercase; }
+.np-old .np-strip { font-weight: bold; letter-spacing: 0.16em; text-transform: uppercase; }
+.np-old .np-story { border-left-color: #6b5836; }
+.np-old .np-rule { border-top-color: #6b5836; }
+.np-old .np-line::before { border-top: 3px double #6b5836; }
+.np-old .np-cols { column-rule-color: #6b5836; }
+.np-old .np-kick { text-align: center; letter-spacing: 0.2em; }
+.np-old .np-head { text-align: center; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.1; }
+.np-old .np-deck { text-align: center; font-style: normal; font-size: 0.96em; font-weight: bold; }
+.np-old .np-deck::before { content: ""; display: block; width: 4.5em; margin: 0.45em auto 0.5em; border-top: 1px solid #2b2115; }
+.np-old .np-by { text-align: center; }
+.np-old .np-pic img { filter: sepia(60%) grayscale(45%) contrast(105%); }
+.np-old .np-nopic { background-color: #93815c; background-image: radial-gradient(circle at 50% 50%, rgba(43, 33, 21, 0.5) 0, rgba(43, 33, 21, 0.5) 1px, transparent 2px), linear-gradient(160deg, #c8b68d 0%, #93815c 45%, #5b4c30 100%); }
+.np-old .np-nopic span { background-color: rgba(232, 220, 189, 0.93); color: #2b2115; }
+.np-old .np-cap { font-family: Georgia, "Times New Roman", Times, serif; font-style: italic; text-align: center; }
+.np-old .np-box, .np-old .np-quote, .np-old .np-boxh { border-color: #2b2115; }
+.np-old .np-quote { text-align: center; }
+.np-old .np-rev { background-color: #2b2115; color: #e8dcbd; }
+
+/* ---------- Hometown: the weekly everybody's in ---------- */
+.np-home { background-color: #fbfaf6; color: #1d2321; }
+.np-home .np-mast { margin: 0 0 0.2em; padding: 0.35em 0 0.3em; border-bottom: 5px solid #1f5a52; }
+.np-home .np-name { color: #1f5a52; }
+.np-home .np-strip { color: #1f5a52; font-weight: bold; margin-bottom: 0.1em; }
+.np-home .np-folio { border-top: 0; border-bottom: 1px solid #1f5a52; margin-top: 0; font-family: Arial, Helvetica, sans-serif; }
+.np-home .np-kick { color: #1f5a52; }
+.np-home .np-head { font-family: Rockwell, "Rockwell Nova", "Roboto Slab", Georgia, "Times New Roman", serif; line-height: 1.14; }
+.np-home .np-drop { color: #1f5a52; }
+.np-home .np-box { background-color: #e9f0ea; border-color: #1f5a52; }
+.np-home .np-boxh { color: #1f5a52; border-bottom-color: #1f5a52; }
+.np-home .np-rev { background-color: #1f5a52; color: #ffffff; }
+.np-home .np-rev .np-boxh { color: #ffffff; border-bottom-color: #ffffff; }
+.np-home .np-quote { border-top-color: #1f5a52; border-bottom-color: #1f5a52; }
