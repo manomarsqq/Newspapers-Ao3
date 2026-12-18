@@ -2,7 +2,7 @@
 
 Makes front pages and cut-out clippings for an AO3 chapter.
 
-**To use it:** open `index.html` in a browser. Nothing to install.
+**To use it:** open the builder at https://manomarsqq.github.io/Newspapers-Ao3/, or open `index.html` in a browser. Nothing to install.
 
 1. **Once per work:** copy the Work Skin. On AO3, go to Dashboard → Skins → My Work Skins → Create Work Skin, and paste it into the CSS box. Then pick it on the work's Edit page.
 2. Pick a paper and a shape, and write it. **Load this paper's example** shows what each one can do.
